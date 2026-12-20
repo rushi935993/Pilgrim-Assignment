@@ -1,7 +1,9 @@
 import os
 import tempfile
 
-os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db").replace("\\", "/")
+# The tests drop every table, so they never use DATABASE_URL. Set TEST_DATABASE_URL to try Postgres.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or \
+    "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db").replace("\\", "/")
 os.environ["ADMIN_TOKEN"] = "secret"
 for key in ("GEMINI_API_KEY", "GROQ_API_KEY", "PERPLEXITY_API_KEY", "YOUTUBE_API_KEY", "REDDIT_CLIENT_ID"):
     os.environ[key] = ""

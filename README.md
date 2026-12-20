@@ -19,9 +19,11 @@ pytest
 
 Without `DATABASE_URL` it uses a local SQLite file, `geo.db`.
 
+`neon.ts` and `package.json` only serve the Neon command line tool. The app itself is all Python.
+
 ## Deploy
 
-1. **Database:** create a free Neon Postgres project and copy its connection string.
+1. **Database:** run `neon init` to link a Neon project. It writes `DATABASE_URL` to `.env`.
 2. **Dashboard:** on Render choose New > Blueprint, pick this repo, and fill in the variables it asks for.
 3. **Schedule:** in GitHub, under Settings > Secrets and variables > Actions, add the same values as secrets. Use the same `ADMIN_TOKEN` in both places. `.github/workflows/weekly.yml` then runs by itself and commits `output/`.
 

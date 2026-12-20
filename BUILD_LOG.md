@@ -78,6 +78,7 @@ One run: collect posts, sort them into question groups, merge duplicate groups, 
 - The first plan assumed Reddit data was freely available. It is not.
 - The first plan considered Groq's search models. They were shut down in September 2026.
 - The first claims check also flagged shopper questions such as "Can rosemary oil regrow hair?". It now checks statements only.
+- The first version counted new posts with `rowcount`, which worked on SQLite but returned negative numbers on Postgres. Running the tests against Neon caught it.
 - **TO FILL:** what the first real run got wrong (groups, drafts, brand matching) and what changed.
 
 ## Missing or fragile

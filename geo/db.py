@@ -100,8 +100,11 @@ def make_engine(url):
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             url = "postgresql+psycopg://" + url[len(prefix):]
+    # Neon's pooler hands each transaction a different connection, which breaks psycopg's
+    # automatic prepared statements, so they are switched off.
+    options = {"prepare_threshold": None} if url.startswith("postgresql+psycopg") else {}
     # pre_ping: serverless Postgres drops idle connections
-    return create_engine(url, pool_pre_ping=True)
+    return create_engine(url, pool_pre_ping=True, connect_args=options)
 
 
 engine = make_engine(env("DATABASE_URL", "sqlite:///geo.db"))

@@ -51,8 +51,11 @@ def save_signals(run_id, items):
     added = 0
     with session() as s:
         for item in items:
-            added += s.execute(insert(Signal).values(**item, run_id=run_id, state="new", collected_at=now())
-                               .on_conflict_do_nothing(index_elements=["source", "external_id"])).rowcount
+            # RETURNING gives a row only for real inserts; rowcount is unreliable on Postgres here.
+            added += len(s.execute(
+                insert(Signal).values(**item, run_id=run_id, state="new", collected_at=now())
+                .on_conflict_do_nothing(index_elements=["source", "external_id"])
+                .returning(Signal.id)).all())
     return added
 
 
