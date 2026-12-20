@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI visibility: Pilgrim hair care</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page:#f6f6f4; --card:#fff; --ink:#191919; --muted:#666; --line:#e2e2de; --accent:#1b64be; --track:#eeeeea;
+  --good:#006c10; --bad:#b32626; --warn:#7a5200;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page:#111; --card:#191919; --ink:#efefef; --muted:#9c9c9c; --line:#333; --accent:#6aabf1; --track:#2a2a2a;
+    --good:#3fc455; --bad:#f07f80; --warn:#fbb315;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; }
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui, sans-serif }
+header, main { max-width:1080px; margin:0 auto; padding:0 20px }
+header { padding-top:28px }
+h1 { font-size:22px; margin:0 } h2 { font-size:17px; margin:0 0 4px } h3 { font-size:15px; margin:16px 0 4px }
+p { margin:0 0 10px } .muted { color:var(--muted) } small { font-size:13px }
+a { color:var(--accent) }
+nav { display:flex; gap:4px; margin:18px 0; border-bottom:1px solid var(--line); overflow-x:auto }
+nav button { background:none; border:0; border-bottom:2px solid transparent; border-radius:0; padding:8px 12px; color:var(--muted); white-space:nowrap }
+nav button[aria-selected=true] { color:var(--ink); border-color:var(--accent); font-weight:600 }
+button, select, input { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 12px }
+button { cursor:pointer } button.primary { background:#1b64be; border-color:#1b64be; color:#fff }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap } .between { justify-content:space-between }
+.hero { font-size:40px; font-weight:650; line-height:1.1 }
+.tag { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:99px; padding:1px 9px; white-space:nowrap }
+.good { color:var(--good) } .bad { color:var(--bad) } .warn { color:var(--warn) }
+.scroll { overflow-x:auto } table { border-collapse:collapse; width:100% }
+th, td { text-align:left; padding:7px 10px 7px 0; border-bottom:1px solid var(--line); vertical-align:top }
+th { font-size:13px; color:var(--muted); font-weight:500 } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums }
+details.q { border-top:1px solid var(--line); padding:10px 0 } details.q > summary { cursor:pointer; list-style:none; display:grid; grid-template-columns:28px 1fr auto; gap:8px }
+details.q > summary::-webkit-details-marker { display:none }
+blockquote { margin:8px 0 8px 36px; padding-left:12px; border-left:2px solid var(--line) }
+.bar { display:grid; grid-template-columns:130px 1fr 165px; gap:10px; align-items:center; padding:5px 0 }
+.track { position:relative; height:14px; background:var(--track); border-radius:4px }
+.fill { position:absolute; inset:0 auto 0 0; border-radius:0 4px 4px 0; background:var(--muted); opacity:.55 } .own .fill { background:var(--s1); opacity:1 }
+.range { position:absolute; top:6px; height:2px; background:var(--ink) }
+.own { font-weight:600 }
+.legend { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; margin:8px 0 } .legend i { display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:6px; vertical-align:middle }
+#tip { position:fixed; pointer-events:none; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:13px; box-shadow:0 4px 14px #0003; display:none; z-index:9 }
+.prose { max-width:70ch } .prose table { margin:10px 0 } .prose h2 { margin-top:18px }
+dialog { max-width:820px; width:92vw; max-height:86vh; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); padding:20px }
+dialog::backdrop { background:#0007 } svg text { fill:var(--muted); font-size:12px }
+@media (max-width:640px) { .bar { grid-template-columns:95px 1fr 92px; font-size:13px } blockquote { margin-left:0 } }
+</style>
+</head>
+<body>
+<header>
+  <div class="row between">
+    <div><h1>AI visibility: Pilgrim hair care</h1>
+      <div class="muted">What shoppers ask about hair fall and growth, what to write, and whether AI assistants mention us</div></div>
+    <div id="status" class="muted" role="status"></div>
+  </div>
+  <nav role="tablist" id="tabs"></nav>
+</header>
+<main id="view">Loading…</main>
+<div id="tip"></div>
+<dialog id="dialog"></dialog>
+<script>
+const $ = id => document.getElementById(id), view = $('view'), tip = $('tip');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const safeUrl = u => /^https?:\/\//.test(u) ? esc(u) : '#';
+const pct = v => Math.round(v * 100) + '%';
+const day = d => new Date(d).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+const when = d => new Date(d).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+const TABS = {questions: 'What people ask', content: 'Content drafts', visibility: 'Share of voice', runs: 'Runs'};
+let engine = null;
+
+async function api(path, options) {
+  const r = await fetch('/api/' + path, options);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'Request failed (' + r.status + ')');
+  return r.json();
+}
+async function act(path, body) {           // anything that changes data asks for the team password once
+  let token = sessionStorage.token || prompt('Team password');
+  if (!token) return false;
+  try {
+    await api(path, {method: 'POST', body: JSON.stringify(body),
+      headers: {'Content-Type': 'application/json', 'X-Admin-Token': token}});
+    sessionStorage.token = token; return true;
+  } catch (e) { if (/password/.test(e.message)) sessionStorage.removeItem('token'); alert(e.message); return false; }
+}
+const empty = text => `<div class="card muted">${text}</div>`;
+
+// --- What people ask ---
+async function questions() {
+  const rows = await api('questions?limit=30');
+  if (!rows.length) return empty('No question groups yet. They appear after the first weekly run.');
+  return `<div class="card"><div class="row between"><h2>Top ${rows.length} questions</h2><a href="/api/export/questions.csv">Download CSV</a></div>
+  <p class="muted">Ranked by how often and how recently people ask. Open one to read the original posts.</p>
+  ${rows.map((q, i) => `<details class="q"><summary><span class="muted">${i + 1}</span><span><strong>${esc(q.question)}</strong><br>
+    <small class="muted">${q.mentions} ${q.mentions === 1 ? 'person' : 'people'} in ${q.threads} discussion${q.threads === 1 ? '' : 's'}, ${q.last_30_days} post${q.last_30_days === 1 ? '' : 's'} in the last 30 days, latest ${day(q.latest_date)}</small></span>
+    <span>${q.action === 'create' ? '<span class="tag good">Create content</span>' : q.action === 'skip' ? '<span class="tag">Skip</span>' : ''}</span></summary>
+    ${q.reason ? `<p style="margin:8px 0 0 36px"><strong>Why:</strong> ${esc(q.reason)}</p>` : ''}
+    ${q.examples.map(e => `<blockquote>${esc(e.text) || '<span class="muted">Text removed after 30 days (platform policy)</span>'}<br>
+      <small><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">Open on ${esc(e.source)}</a> <span class="muted">${day(e.date)}${e.thread ? ', ' + esc(e.thread) : ''}</span></small></blockquote>`).join('')}
+  </details>`).join('')}</div>`;
+}
+
+// --- Content drafts ---
+const STATUS = {needs_review: ['Needs review', 'warn'], approved: ['Approved', 'good'], rejected: ['Rejected', ''], blocked: ['Blocked by claims check', 'bad']};
+async function content() {
+  const drafts = await api('drafts');
+  if (!drafts.length) return empty('No drafts yet. Each weekly run writes up to 3, for the highest-ranked questions without one.');
+  window.drafts = drafts;
+  return `<p class="muted">Every draft is checked for medical claims and invented links. A person still has to approve it.</p>` + drafts.map(d => `
+  <div class="card"><div class="row between"><div><h2>${esc(d.title)}</h2><small class="muted">Answers: ${esc(d.question)} (${esc(d.format)}, ${day(d.created)})</small></div>
+    <span class="tag ${STATUS[d.status][1]}">${STATUS[d.status][0]}</span></div>
+    ${d.issues.length ? `<ul class="bad">${d.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
+    <details style="margin:10px 0"><summary>Read draft</summary><div class="prose">${d.html}</div></details>
+    <div class="row">${d.issues.length ? '' : `<button class="primary" data-review="${d.id}:approved">Approve</button>`}
+    <button data-review="${d.id}:rejected">Reject</button><button data-copy="${d.id}">Copy markdown</button></div></div>`).join('');
+}
+
+// --- Share of voice ---
+function delta(c) {
+  if (!c) return '<span class="muted">first measurement</span>';
+  if (c.verdict === 'no clear change') return '<span class="muted">no clear change</span>';
+  return `<span class="${c.verdict === 'up' ? 'good' : 'bad'}">${c.verdict === 'up' ? '▲ up' : '▼ down'} ${Math.abs(c.points)} pts</span>`;
+}
+function lineChart(runs, brands) {
+  const W = 900, H = 260, L = 42, R = 16, T = 10, B = 28, t = runs.map(r => +new Date(r.date));
+  const x = i => t.at(-1) === t[0] ? W / 2 : L + (t[i] - t[0]) / (t.at(-1) - t[0]) * (W - L - R);
+  const top = Math.max(.1, Math.ceil(Math.max(...runs.flatMap(r => brands.map(b => r.brands[b].share))) * 10) / 10);
+  const y = v => T + (1 - v / top) * (H - T - B);
+  const step = Math.ceil(runs.length / 8);
+  window.chart = {runs, brands, x, W};
+  return `<div class="legend">${brands.map((b, i) => `<span><i style="background:var(--s${i + 1})"></i>${esc(b)}</span>`).join('')}</div>
+  <svg id="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of answers naming each brand, by run. The same numbers are in the table below.">
+  ${[0, .5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(f * top)}" y2="${y(f * top)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(f * top) + 4}" text-anchor="end">${pct(f * top)}</text>`).join('')}
+  ${runs.map((r, i) => i % step ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === runs.length - 1 ? 'end' : 'middle'}">${new Date(r.date).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'})}</text>`).join('')}
+  <line id="cross" y1="${T}" y2="${H - B}" stroke="var(--muted)" visibility="hidden"/>
+  ${brands.map((b, k) => `<polyline fill="none" stroke="var(--s${k + 1})" stroke-width="2" points="${runs.map((r, i) => x(i) + ',' + y(r.brands[b].share)).join(' ')}"/>` +
+    runs.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.brands[b].share)}" r="4" fill="var(--s${k + 1})" stroke="var(--card)" stroke-width="2"/>`).join('')).join('')}</svg>
+  <details><summary>Show as table</summary><div class="scroll"><table><tr><th>Run</th>${brands.map(b => `<th class="n">${esc(b)}</th>`).join('')}</tr>
+  ${runs.map(r => `<tr><td>${when(r.date)}</td>${brands.map(b => `<td class="n">${pct(r.brands[b].share)}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+}
+async function visibility() {
+  const d = await api('visibility');
+  if (!d.runs.length) return empty('Nothing measured yet. Start a measurement from the Runs tab.');
+  const engines = [...new Set(d.runs.map(r => r.engine))];
+  if (!engines.includes(engine)) engine = engines[0];
+  const all = d.runs.filter(r => r.engine === engine), now = all.at(-1), own = now.brands[d.own];
+  const order = [...d.brands].sort((a, b) => now.brands[b].share - now.brands[a].share);
+  const rank = 1 + d.brands.filter(b => now.brands[b].share > own.share).length;
+  const series = all.filter(r => r.comparable && r.model === now.model && r.question_set === now.question_set);
+  const sources = d.sources[engine] || [];
+  return `<div class="row" style="margin-bottom:14px"><label for="engine">AI assistant</label><select id="engine">${engines.map(e => `<option value="${esc(e)}" ${e === engine ? 'selected' : ''}>${esc(d.runs.find(r => r.engine === e).label)}</option>`).join('')}</select>
+    <small class="muted">Model ${esc(now.model)}, measured ${when(now.date)}</small><a style="margin-left:auto" href="/api/export/share_of_voice.csv">Download CSV</a></div>
+  ${now.comparable ? '' : `<div class="card warn">This run has ${now.answers} of ${now.planned} answers so far, so it is not compared with other runs yet.</div>`}
+  <div class="card"><div class="row between"><div><div class="hero">${pct(own.share)}</div>
+    <div>of answers mention ${esc(d.own)}: ${own.mentioned} of ${now.answers}, number ${rank} of ${d.brands.length} brands</div></div><div>${delta(own.change)}</div></div></div>
+  <div class="card"><h2>Share of voice by brand</h2><p class="muted">Share of answers naming each brand. The thin line is the range the true figure is likely to be in.</p>
+    ${order.map(b => { const v = now.brands[b]; return `<div class="bar ${b === d.own ? 'own' : ''}" data-tip="${esc(`${b}: named in ${v.mentioned} of ${now.answers} answers, first in ${v.first}, website cited in ${v.cited}. Likely range ${pct(v.low)} to ${pct(v.high)}.`)}"><span>${esc(b)}</span>
+      <div class="track"><div class="fill" style="width:${v.share * 100}%"></div><div class="range" style="left:${v.low * 100}%;width:${(v.high - v.low) * 100}%"></div></div><span>${pct(v.share)} <small>${v.change ? delta(v.change) : ''}</small></span></div>`; }).join('')}
+    ${now.consistency === null ? '' : `<small class="muted">Repeat check: for ${pct(now.consistency)} of brand and question pairs, every repeat agreed on whether the brand was named.</small>`}</div>
+  ${series.length > 1 ? `<div class="card"><h2>Over time</h2>${lineChart(series, d.brands)}</div>` : ''}
+  <div class="card"><h2>By question</h2><p class="muted">How often each brand came up when the question was repeated. Select a question to read the answers.</p>
+    <div class="scroll"><table><tr><th>Question</th>${d.brands.map(b => `<th class="n">${esc(b)}</th>`).join('')}</tr>
+    ${Object.entries(d.questions).filter(([q]) => q in own.by_question).map(([q, text]) => `<tr><td><a href="#" data-answers="${now.run_id}:${esc(engine)}:${q}">${esc(text)}</a></td>${d.brands.map(b => {
+      const v = now.brands[b].by_question[q]; return `<td class="n">${v ? `<strong>${pct(v)}</strong>` : '<span class="muted">0%</span>'}</td>`; }).join('')}</tr>`).join('')}</table></div></div>
+  <div class="card"><h2>Sources the assistant cites</h2>${sources.length ? `<p class="muted">Being present on these sites is the most direct way to be cited.</p><div class="scroll"><table><tr><th>Site</th><th class="n">Answers citing it</th></tr>
+    ${sources.map(s => `<tr><td>${esc(s.domain)} ${s.brand ? `<span class="tag">${esc(s.brand)}</span>` : ''}</td><td class="n">${s.answers} of ${now.answers}</td></tr>`).join('')}</table></div>` : '<p class="muted">This assistant answers from memory and does not cite sources.</p>'}</div>`;
+}
+
+// --- Runs ---
+async function runs() {
+  const d = await api('runs'), label = {complete: ['Complete', 'good'], partial: ['Partly done', 'warn'], running: ['Running', ''], failed: ['Stopped', 'bad']};
+  return `<div class="card"><h2>Run now</h2><p class="muted">The weekly run starts by itself. You can also measure share of voice again at any time; it adds a new data point.</p>
+    <div class="row"><button class="primary" data-run="sov">Measure share of voice</button><button data-run="weekly">Start or finish this week's run</button></div></div>
+  <div class="card"><h2>Where posts come from</h2>${Object.entries(d.sources).map(([s, missing]) => `<div>${esc(s)}: ${missing.length ? `<span class="warn">not connected</span> <small class="muted">needs ${esc(missing.join(', '))}</small>` : '<span class="good">connected</span>'}</div>`).join('')}
+    ${d.unread_posts ? `<p class="muted">${d.unread_posts} posts are waiting to be sorted.</p>` : ''}</div>
+  <div class="card"><h2>History</h2>${d.runs.length ? `<div class="scroll"><table><tr><th>Started</th><th>Run</th><th>Status</th><th class="n">New posts</th><th class="n">AI answers</th></tr>
+    ${d.runs.map(r => `<tr><td>${when(r.started)}</td><td>${r.kind === 'weekly' ? 'Weekly ' + esc(r.key) : 'Share of voice'}</td><td><span class="${label[r.status][1]}">${label[r.status][0]}</span>
+      ${Object.entries(r.stats.problems || {}).map(([k, v]) => `<br><small class="muted">${esc(k)}: ${esc(v)}</small>`).join('')}</td><td class="n">${r.new_posts}</td><td class="n">${r.answers}</td></tr>`).join('')}</table></div>` : '<p class="muted">No runs yet.</p>'}</div>`;
+}
+
+const PAGES = {questions, content, visibility, runs};
+async function show() {
+  const tab = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'questions';
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${v}</button>`).join('');
+  try { view.innerHTML = await PAGES[tab](); } catch (e) { view.innerHTML = `<div class="card bad">Could not load this page: ${esc(e.message)}</div>`; }
+}
+let wasRunning = false;
+async function poll() {
+  try {
+    const run = (await api('runs')).runs.find(r => r.status === 'running');
+    $('status').textContent = run ? `Run in progress: ${run.new_posts} new posts, ${run.answers} AI answers` : '';
+    if (wasRunning && !run) show();
+    wasRunning = !!run;
+  } catch {}
+  setTimeout(poll, wasRunning ? 5000 : 30000);
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-tab],[data-run],[data-review],[data-copy],[data-answers],[data-close]'); if (!el) return;
+  const d = el.dataset;
+  if (d.tab) location.hash = d.tab;
+  if (d.close) $('dialog').close();
+  if (d.run && await act('runs', {kind: d.run})) { $('status').textContent = 'Run started'; wasRunning = true; show(); }
+  if (d.review) { const [id, status] = d.review.split(':'); if (await act(`drafts/${id}/review`, {status})) show(); }
+  if (d.copy) { const x = window.drafts.find(x => x.id == d.copy); await navigator.clipboard.writeText(`# ${x.title}\n\n${x.body}`); el.textContent = 'Copied'; }
+  if (d.answers) {
+    e.preventDefault(); const [run, eng, q] = d.answers.split(':');
+    const list = await api(`answers?run_id=${run}&engine=${encodeURIComponent(eng)}&question_id=${q}`);
+    $('dialog').innerHTML = `<div class="row between"><h2>${esc(el.textContent)}</h2><button data-close="1">Close</button></div>` + list.map(a => `<h3>Answer ${a.sample}</h3>
+      <p class="muted">Names: ${esc(a.brands.join(', ')) || 'none of the tracked brands'}</p><div class="prose">${a.html}</div>
+      ${a.citations.length ? `<small>Cites: ${a.citations.map(c => `<a href="${safeUrl(c.url)}" target="_blank" rel="noopener">${esc(c.domain)}</a>`).join(', ')}</small>` : ''}`).join('<hr>');
+    $('dialog').showModal();
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'engine') { engine = e.target.value; show(); } });
+document.addEventListener('mousemove', e => {
+  let html = '';
+  const bar = e.target.closest?.('[data-tip]'), svg = e.target.closest?.('#chart');
+  if (bar) html = esc(bar.dataset.tip);
+  if (svg) {
+    const {runs, brands, x, W} = window.chart, box = svg.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * W;
+    const i = runs.reduce((best, _, k) => Math.abs(x(k) - px) < Math.abs(x(best) - px) ? k : best, 0);
+    const c = $('cross'); c.setAttribute('x1', x(i)); c.setAttribute('x2', x(i)); c.setAttribute('visibility', 'visible');
+    html = `<strong>${when(runs[i].date)}</strong><br>` + brands.map((b, k) => `<span style="color:var(--s${k + 1})">●</span> ${esc(b)} ${pct(runs[i].brands[b].share)}`).join('<br>');
+  } else $('cross')?.setAttribute('visibility', 'hidden');
+  tip.style.display = html ? 'block' : 'none'; tip.innerHTML = html;
+  tip.style.maxWidth = '300px';
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tip.style.top = e.clientY + 14 + 'px';
+});
+addEventListener('hashchange', show); show(); poll();
+</script>
+</body>
+</html>

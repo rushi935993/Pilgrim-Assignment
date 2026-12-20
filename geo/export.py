@@ -1,5 +1,6 @@
 """Write the files the brief asks for, straight from the database."""
 import csv
+import io
 import re
 from pathlib import Path
 
@@ -10,6 +11,12 @@ from .questions import ranked
 from .visibility import history
 
 OUT = Path(__file__).resolve().parent.parent / "output"
+
+
+def to_csv(rows):
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows(rows)
+    return out.getvalue()
 
 
 def question_rows(s):
@@ -38,8 +45,7 @@ def export(out=OUT):
     (out / "content").mkdir(parents=True, exist_ok=True)
     with session() as s:
         for name, rows in (("questions.csv", question_rows(s)), ("share_of_voice.csv", voice_rows(s))):
-            with open(out / name, "w", newline="", encoding="utf-8") as f:
-                csv.writer(f, lineterminator="\n").writerows(rows)
+            (out / name).write_text(to_csv(rows), encoding="utf-8", newline="\n")
         for old in (out / "content").glob("*.md"):
             old.unlink()
         for i, d in enumerate(best_drafts(s), 1):
