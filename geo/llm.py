@@ -1,4 +1,4 @@
-"""The AI helper used for grouping and drafting. Gemini first, Groq as fallback."""
+"""The AI helper used for grouping and drafting: a main Gemini model and a fallback."""
 import json
 import re
 
@@ -7,35 +7,25 @@ from .config import env
 from .http import ApiError, QuotaExhausted, request
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
-def _gemini(prompt):
-    data = request("POST", GEMINI_URL.format(config.GEMINI_WORK_MODEL),
+def _gemini(model, prompt):
+    data = request("POST", GEMINI_URL.format(model),
                    headers={"x-goog-api-key": env("GEMINI_API_KEY")},
                    json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                          "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}})
     return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
 
 
-def _groq(prompt):
-    data = request("POST", GROQ_URL, headers={"Authorization": f"Bearer {env('GROQ_API_KEY')}"},
-                   json={"model": config.GROQ_WORK_MODEL, "temperature": 0.2,
-                         "response_format": {"type": "json_object"},
-                         "messages": [{"role": "user", "content": prompt}]})
-    return data["choices"][0]["message"]["content"]
-
-
 def ask_json(prompt):
-    """Return the model's JSON object. Raises QuotaExhausted only if every provider is out."""
-    providers = [f for f, key in ((_gemini, "GEMINI_API_KEY"), (_groq, "GROQ_API_KEY")) if env(key)]
-    if not providers:
-        raise ApiError("No AI key set: add GEMINI_API_KEY or GROQ_API_KEY")
+    """Return the model's JSON object. Raises QuotaExhausted only if every model is out of quota."""
+    if not env("GEMINI_API_KEY"):
+        raise ApiError("No AI key set: add GEMINI_API_KEY")
     errors = []
-    for provider in providers:
+    for model in config.WORK_MODELS:
         for _ in range(2):  # a second go when the reply is not valid JSON
             try:
-                reply = json.loads(re.sub(r"^```(?:json)?|```$", "", provider(prompt).strip()))
+                reply = json.loads(re.sub(r"^```(?:json)?|```$", "", _gemini(model, prompt).strip()))
                 if isinstance(reply, dict):
                     return reply
                 errors.append(ApiError("reply was not a JSON object"))

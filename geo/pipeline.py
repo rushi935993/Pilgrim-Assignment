@@ -20,7 +20,8 @@ class Busy(Exception):
 
 def start_run(kind):
     """Claim a run. Weekly runs are keyed by ISO week: the first call creates it, later calls
-    resume it, and once complete it returns None. Manual 'sov' runs are always new."""
+    resume it, and once complete it returns None. A manual 'sov' run finishes the last one if that
+    is under a day old and incomplete, otherwise it starts a new one."""
     key = now().strftime("%G-W%V") if kind == "weekly" else "sov-" + now().isoformat()
     with session() as s:
         s.execute(update(Run).where(Run.status == "running", Run.heartbeat_at < now() - STALE)
@@ -28,6 +29,10 @@ def start_run(kind):
     try:
         with session() as s:
             run = s.scalar(select(Run).where(Run.key == key))
+            if kind == "sov":
+                last = s.scalar(select(Run).where(Run.kind == "sov").order_by(Run.id.desc()).limit(1))
+                if last and last.status in ("partial", "failed") and last.started_at > now() - timedelta(days=1):
+                    run = last
             if run and run.status == "complete":
                 return None
             if run and run.status == "running":

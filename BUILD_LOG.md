@@ -17,8 +17,8 @@ flowchart LR
   YT[YouTube API] --> P
   SE[Stack Exchange API] --> P
   RD[Reddit API, once approved] --> P
-  P -->|sort posts, write drafts| LLM[Gemini, Groq as fallback]
-  P -->|20 buyer questions x 3| AI[Gemini with Search, GPT-OSS, Perplexity optional]
+  P -->|sort posts, write drafts| LLM[Gemini, two models]
+  P -->|20 buyer questions x 2| AI[GPT-OSS with web search, Gemini without, Perplexity optional]
   P <--> DB[(Postgres)]
   DB --> API[FastAPI] --> UI
   P --> OUT[output/ committed to the repo]
@@ -48,12 +48,14 @@ One run: collect posts, sort them into question groups, merge duplicate groups, 
 
 **Share of voice.**
 - 20 fixed buyer questions. None names a brand, so the prompt cannot cause the mention.
-- Each is sent exactly as a shopper would type it, with no system prompt, 3 times, because answers vary.
-- `total_questions` in the CSV counts every time a question was asked, so a full run is 60 per assistant.
-- The range on the chart treats 20 questions as 20 observations, not 60, because repeats are not independent. The range is wide, and that is accurate.
+- Each is sent exactly as a shopper would type it, with no system prompt, twice, because answers vary. Two repeats rather than three keeps two full runs a day inside Groq's free limit of about 100 requests, so a reviewer can rerun it.
+- `total_questions` in the CSV counts every time a question was asked, so a full run is 40 per assistant.
+- The range on the chart treats 20 questions as 20 observations, not 40, because repeats are not independent. The range is wide, and that is accurate.
 - "Up" or "down" appears only if a question-by-question comparison holds in 95% of resamples.
 - Changing the model or the question set starts a new trend instead of faking a jump.
 - Raw answers are stored and brands are matched when read, so a better matching rule corrects all history.
+
+**Two kinds of assistant.** One searches the web and one answers from memory. The first reacts to new content within weeks; the second shows how well known the brand is and moves only when models are retrained.
 
 **Weekly by key, triggered daily.** Each weekly run is keyed by ISO week. The first trigger does the work, later ones finish anything a quota or outage stopped, then do nothing. This is how it lives within free daily limits.
 
@@ -78,13 +80,14 @@ One run: collect posts, sort them into question groups, merge duplicate groups, 
 - The first plan assumed Reddit data was freely available. It is not.
 - The first plan considered Groq's search models. They were shut down in September 2026.
 - The first claims check also flagged shopper questions such as "Can rosemary oil regrow hair?". It now checks statements only.
+- I first chose Gemini with Google Search for measurement. Google closed that model to new accounts and refuses search on free keys. GPT-OSS with browser search replaced it, and it shows which pages it opened.
 - The first version counted new posts with `rowcount`, which worked on SQLite but returned negative numbers on Postgres. Running the tests against Neon caught it.
 - **TO FILL:** what the first real run got wrong (groups, drafts, brand matching) and what changed.
 
 ## Missing or fragile
 
 - No Reddit data until Reddit approves access. This is the biggest gap.
-- ChatGPT and Google AI Overviews are not measured directly. GPT-OSS without search shows what a model remembers, not what ChatGPT would say. Perplexity is ready but paid.
+- ChatGPT and Google AI Overviews are not measured directly. GPT-OSS is OpenAI's open model with a different search engine behind it, so it is a stand-in for ChatGPT, not the same thing. Perplexity is ready but paid.
 - API answers can differ from what a person sees in the app, which knows their location and history.
 - 20 questions can only detect large changes. More questions would help more than more repeats.
 - A mention counts even if it is negative. Next step: label each mention as recommended, neutral or warned against.

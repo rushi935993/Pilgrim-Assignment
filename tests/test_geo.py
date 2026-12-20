@@ -57,6 +57,13 @@ def test_cited_brands_matches_whole_domains():
     assert visibility.cited_brands(cite("notmamaearth.in")) == set()
 
 
+def test_pages_read_takes_opened_pages_not_search_results():
+    pages = visibility.pages_read({"content": "See [this](https://www.nykaa.com/x).", "executed_tools": [
+        {"type": "browser_search", "output": "L1: URL: https://exa.ai/search?q=x"},
+        {"type": "browser.open", "output": "L0: \nL1: URL:\nL2: https://www.femina.in/a.html\nL3: Hi"}]})
+    assert [p["domain"] for p in pages] == ["femina.in", "nykaa.com"]
+
+
 def test_change_needs_more_than_noise():
     flat = {f"q{i}": 0.5 for i in range(20)}
     one_moved = {**flat, "q1": 1.0}
@@ -149,8 +156,17 @@ def test_weekly_run_resumes_after_quota_then_becomes_a_no_op(one_engine):
     one_engine(ask)
     assert pipeline.start_run("weekly") == run
     assert pipeline.execute(run) == "complete"
-    assert len(first) + len(second) == 60 == count(Answer)
+    assert len(first) + len(second) == 40 == count(Answer)
     assert pipeline.start_run("weekly") is None
+
+
+def test_manual_measurement_finishes_an_incomplete_one_first(one_engine):
+    one_engine(fake_engine(fail_after=5)[0])
+    run = pipeline.start_run("sov")
+    assert pipeline.execute(run) == "partial"
+    one_engine(fake_engine()[0])
+    assert pipeline.start_run("sov") == run
+    assert pipeline.execute(run) == "complete" and count(Answer) == 40
 
 
 def test_second_measurement_adds_rows_and_compares(one_engine, monkeypatch):
@@ -167,7 +183,7 @@ def test_second_measurement_adds_rows_and_compares(one_engine, monkeypatch):
         rows = list(export.voice_rows(s))[1:]
         assert visibility.history(s)[1]["brands"]["Pilgrim"]["change"]["verdict"] == "no clear change"
     assert len(rows) == 12 and len({r[0] for r in rows}) == 2
-    assert rows[0][2:] == ["Pilgrim", 60, 60]
+    assert rows[0][2:] == ["Pilgrim", 40, 40]
 
 
 def test_only_one_run_at_a_time_and_dead_runs_are_released():

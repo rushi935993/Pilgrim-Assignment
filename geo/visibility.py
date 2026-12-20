@@ -11,7 +11,7 @@ from . import config
 from .config import BRANDS, BUYER_QUESTIONS, env
 from .db import Answer, Run, session
 from .http import ApiError, QuotaExhausted, request
-from .llm import GEMINI_URL, GROQ_URL
+from .llm import GEMINI_URL
 
 # --- Asking -----------------------------------------------------------------
 # The question is sent exactly as a shopper would type it. No system prompt, no mention
@@ -23,44 +23,54 @@ def _domain(url):
 
 
 def ask_gemini(question):
-    """Gemini with Google Search switched on. Closest free stand-in for AI Overviews."""
+    """Gemini without web search: what a model says about us from training alone."""
     data = request("POST", GEMINI_URL.format(config.GEMINI_MEASURE_MODEL),
                    headers={"x-goog-api-key": env("GEMINI_API_KEY")},
-                   json={"contents": [{"role": "user", "parts": [{"text": question}]}],
-                         "tools": [{"google_search": {}}]})
-    candidate = data["candidates"][0]
-    text = "".join(p.get("text", "") for p in candidate["content"]["parts"] if not p.get("thought"))
-    # Links are Google redirects; the real site is in the title.
-    chunks = [c["web"] for c in candidate.get("groundingMetadata", {}).get("groundingChunks", []) if "web" in c]
-    citations = [{"domain": _domain(w.get("domain") or w.get("title", "")), "url": w.get("uri", ""),
-                  "title": w.get("title", "")} for w in chunks]
-    return data.get("modelVersion", config.GEMINI_MEASURE_MODEL), text, citations
+                   json={"contents": [{"role": "user", "parts": [{"text": question}]}]})
+    parts = data["candidates"][0]["content"]["parts"]
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    return data.get("modelVersion", config.GEMINI_MEASURE_MODEL), text, []
 
 
-def _chat(url, key, model, question):
+def _chat(url, key, model, question, **extra):
     data = request("POST", url, headers={"Authorization": f"Bearer {env(key)}"},
-                   json={"model": model, "messages": [{"role": "user", "content": question}]})
-    return data, data.get("model", model), data["choices"][0]["message"]["content"] or ""
+                   json={"model": model, "messages": [{"role": "user", "content": question}], **extra})
+    return data.get("model", model), data["choices"][0]["message"], data
 
 
-def ask_groq(question):
-    """OpenAI's open model, no web search: shows what a model 'knows' from training alone."""
-    _, model, text = _chat(GROQ_URL, "GROQ_API_KEY", config.GROQ_MEASURE_MODEL, question)
-    return model, text, []
+def pages_read(message):
+    """Web pages the assistant opened before answering, plus any it linked to in the answer."""
+    urls = []
+    for tool in message.get("executed_tools") or []:
+        if tool.get("type") == "browser.open":
+            # Page text comes with line numbers, and the address may sit on the line after "URL:"
+            found = re.search(r"URL:\s*(?:L\d+:\s*)?(https?://\S+)", tool.get("output") or "")
+            urls += [found[1]] if found else []
+    urls += re.findall(r"https?://[^\s)\]>\"|]+", message.get("content") or "")
+    return [{"domain": _domain(u), "url": u, "title": ""} for u in dict.fromkeys(urls)]
+
+
+def ask_gpt_oss(question):
+    """OpenAI's open model with live web search, the closest free stand-in for ChatGPT search."""
+    model, message, _ = _chat("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY",
+                              config.GROQ_MEASURE_MODEL, question, tools=[{"type": "browser_search"}],
+                              tool_choice="required", reasoning_effort="low")
+    text = re.sub(r"【[^】]*】", "", message.get("content") or "")  # drop inline citation markers
+    return model, text, pages_read(message)
 
 
 def ask_perplexity(question):
-    data, model, text = _chat("https://api.perplexity.ai/chat/completions", "PERPLEXITY_API_KEY",
-                              config.PERPLEXITY_MODEL, question)
+    model, message, data = _chat("https://api.perplexity.ai/chat/completions", "PERPLEXITY_API_KEY",
+                                 config.PERPLEXITY_MODEL, question)
     results = data.get("search_results") or [{"url": u} for u in data.get("citations") or []]
-    return model, text, [{"domain": _domain(r["url"]), "url": r["url"], "title": r.get("title", "")}
-                         for r in results]
+    return model, message["content"] or "", [
+        {"domain": _domain(r["url"]), "url": r["url"], "title": r.get("title", "")} for r in results]
 
 
 # name -> (function, key it needs, label shown to the brand team)
 ENGINES = {
-    "gemini-search": (ask_gemini, "GEMINI_API_KEY", "Gemini + Google Search"),
-    "gpt-oss": (ask_groq, "GROQ_API_KEY", "GPT-OSS (no web search)"),
+    "gpt-oss-search": (ask_gpt_oss, "GROQ_API_KEY", "GPT-OSS with web search"),
+    "gemini-memory": (ask_gemini, "GEMINI_API_KEY", "Gemini without web search"),
     "perplexity": (ask_perplexity, "PERPLEXITY_API_KEY", "Perplexity"),
 }
 
@@ -194,7 +204,7 @@ def history(s):
 
 
 def top_sources(answers, limit=15):
-    """Sites the assistants cite, counted once per answer."""
+    """Sites the assistants used, counted once per answer."""
     counts = Counter(d for a in answers for d in {c["domain"] for c in a.citations} if d)
     owner = {d: name for name, b in BRANDS.items() for d in b["domains"]}
     return [{"domain": d, "answers": n, "brand": owner.get(d)} for d, n in counts.most_common(limit)]

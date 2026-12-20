@@ -70,16 +70,18 @@ BUYER_QUESTIONS = {
     "q19": "best vegan or natural hair care brands in India for hair fall",
     "q20": "which hair growth serums do dermatologists in India recommend without minoxidil?",
 }
-SAMPLES = int(env("SOV_SAMPLES", "3"))  # AI answers vary, so ask each question this often
+# AI answers vary, so ask each question more than once. Two keeps a run at 40 answers per
+# assistant, so two full runs fit in Groq's free limit of about 100 requests a day.
+SAMPLES = int(env("SOV_SAMPLES", "2"))
 MIN_COVERAGE = 0.9  # below this share of planned answers, a run is not compared with others
 
-GEMINI_MEASURE_MODEL = env("GEMINI_MEASURE_MODEL", "gemini-2.5-flash")
+GEMINI_MEASURE_MODEL = env("GEMINI_MEASURE_MODEL", "gemini-3.5-flash-lite")
 GROQ_MEASURE_MODEL = env("GROQ_MEASURE_MODEL", "openai/gpt-oss-120b")
 PERPLEXITY_MODEL = env("PERPLEXITY_MODEL", "sonar")
 
 # --- Grouping and drafting --------------------------------------------------
-GEMINI_WORK_MODEL = env("GEMINI_WORK_MODEL", "gemini-flash-lite-latest")
-GROQ_WORK_MODEL = env("GROQ_WORK_MODEL", "openai/gpt-oss-120b")
+# The second model is the fallback; free limits are counted per model.
+WORK_MODELS = env("WORK_MODELS", "gemini-flash-lite-latest,gemini-3.1-flash-lite").split(",")
 BATCH_SIZE = 30  # signals per grouping call
 MAX_SIGNALS_PER_RUN = int(env("MAX_SIGNALS_PER_RUN", "900"))
 HALF_LIFE_DAYS = 90  # a post this old counts half as much as one from today

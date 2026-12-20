@@ -160,7 +160,7 @@ async function visibility() {
   <div class="card"><div class="row between"><div><div class="hero">${pct(own.share)}</div>
     <div>of answers mention ${esc(d.own)}: ${own.mentioned} of ${now.answers}, number ${rank} of ${d.brands.length} brands</div></div><div>${delta(own.change)}</div></div></div>
   <div class="card"><h2>Share of voice by brand</h2><p class="muted">Share of answers naming each brand. The thin line is the range the true figure is likely to be in.</p>
-    ${order.map(b => { const v = now.brands[b]; return `<div class="bar ${b === d.own ? 'own' : ''}" data-tip="${esc(`${b}: named in ${v.mentioned} of ${now.answers} answers, first in ${v.first}, website cited in ${v.cited}. Likely range ${pct(v.low)} to ${pct(v.high)}.`)}"><span>${esc(b)}</span>
+    ${order.map(b => { const v = now.brands[b]; return `<div class="bar ${b === d.own ? 'own' : ''}" data-tip="${esc(`${b}: named in ${v.mentioned} of ${now.answers} answers, first in ${v.first}, website used in ${v.cited}. Likely range ${pct(v.low)} to ${pct(v.high)}.`)}"><span>${esc(b)}</span>
       <div class="track"><div class="fill" style="width:${v.share * 100}%"></div><div class="range" style="left:${v.low * 100}%;width:${(v.high - v.low) * 100}%"></div></div><span>${pct(v.share)} <small>${v.change ? delta(v.change) : ''}</small></span></div>`; }).join('')}
     ${now.consistency === null ? '' : `<small class="muted">Repeat check: for ${pct(now.consistency)} of brand and question pairs, every repeat agreed on whether the brand was named.</small>`}</div>
   ${series.length > 1 ? `<div class="card"><h2>Over time</h2>${lineChart(series, d.brands)}</div>` : ''}
@@ -168,14 +168,14 @@ async function visibility() {
     <div class="scroll"><table><tr><th>Question</th>${d.brands.map(b => `<th class="n">${esc(b)}</th>`).join('')}</tr>
     ${Object.entries(d.questions).filter(([q]) => q in own.by_question).map(([q, text]) => `<tr><td><a href="#" data-answers="${now.run_id}:${esc(engine)}:${q}">${esc(text)}</a></td>${d.brands.map(b => {
       const v = now.brands[b].by_question[q]; return `<td class="n">${v ? `<strong>${pct(v)}</strong>` : '<span class="muted">0%</span>'}</td>`; }).join('')}</tr>`).join('')}</table></div></div>
-  <div class="card"><h2>Sources the assistant cites</h2>${sources.length ? `<p class="muted">Being present on these sites is the most direct way to be cited.</p><div class="scroll"><table><tr><th>Site</th><th class="n">Answers citing it</th></tr>
-    ${sources.map(s => `<tr><td>${esc(s.domain)} ${s.brand ? `<span class="tag">${esc(s.brand)}</span>` : ''}</td><td class="n">${s.answers} of ${now.answers}</td></tr>`).join('')}</table></div>` : '<p class="muted">This assistant answers from memory and does not cite sources.</p>'}</div>`;
+  <div class="card"><h2>Sources the assistant used</h2>${sources.length ? `<p class="muted">Pages it opened or linked to while answering. Being well covered on these sites is the most direct way to be named.</p><div class="scroll"><table><tr><th>Site</th><th class="n">Answers using it</th></tr>
+    ${sources.map(s => `<tr><td>${esc(s.domain)} ${s.brand ? `<span class="tag">${esc(s.brand)}</span>` : ''}</td><td class="n">${s.answers} of ${now.answers}</td></tr>`).join('')}</table></div>` : '<p class="muted">This assistant answers from memory, without sources.</p>'}</div>`;
 }
 
 // --- Runs ---
 async function runs() {
   const d = await api('runs'), label = {complete: ['Complete', 'good'], partial: ['Partly done', 'warn'], running: ['Running', ''], failed: ['Stopped', 'bad']};
-  return `<div class="card"><h2>Run now</h2><p class="muted">The weekly run starts by itself. You can also measure share of voice again at any time; it adds a new data point.</p>
+  return `<div class="card"><h2>Run now</h2><p class="muted">The weekly run starts by itself. You can also measure share of voice again at any time; it adds a new data point, or finishes the last one if it stopped early. It takes up to an hour because free AI limits are slow.</p>
     <div class="row"><button class="primary" data-run="sov">Measure share of voice</button><button data-run="weekly">Start or finish this week's run</button></div></div>
   <div class="card"><h2>Where posts come from</h2>${Object.entries(d.sources).map(([s, missing]) => `<div>${esc(s)}: ${missing.length ? `<span class="warn">not connected</span> <small class="muted">needs ${esc(missing.join(', '))}</small>` : '<span class="good">connected</span>'}</div>`).join('')}
     ${d.unread_posts ? `<p class="muted">${d.unread_posts} posts are waiting to be sorted.</p>` : ''}</div>
@@ -213,7 +213,7 @@ document.addEventListener('click', async e => {
     const list = await api(`answers?run_id=${run}&engine=${encodeURIComponent(eng)}&question_id=${q}`);
     $('dialog').innerHTML = `<div class="row between"><h2>${esc(el.textContent)}</h2><button data-close="1">Close</button></div>` + list.map(a => `<h3>Answer ${a.sample}</h3>
       <p class="muted">Names: ${esc(a.brands.join(', ')) || 'none of the tracked brands'}</p><div class="prose">${a.html}</div>
-      ${a.citations.length ? `<small>Cites: ${a.citations.map(c => `<a href="${safeUrl(c.url)}" target="_blank" rel="noopener">${esc(c.domain)}</a>`).join(', ')}</small>` : ''}`).join('<hr>');
+      ${a.citations.length ? `<small>Used: ${a.citations.map(c => `<a href="${safeUrl(c.url)}" target="_blank" rel="noopener">${esc(c.domain)}</a>`).join(', ')}</small>` : ''}`).join('<hr>');
     $('dialog').showModal();
   }
 });
