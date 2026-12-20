@@ -133,10 +133,11 @@ def missing_keys(name):
 
 
 def pilgrim_products():
-    """Pilgrim's public hair-care catalogue: {handle: {title, url, price, about}}."""
+    """Pilgrim's public hair-care catalogue: {handle: {title, url, price, about}}.
+    Products whose very name is a medical claim ("Hair Regrowth Kit") are left out of content."""
     products = request("GET", config.PILGRIM_PRODUCTS_URL)["products"]
     return {p["handle"]: {
         "title": p["title"], "url": f"https://discoverpilgrim.com/products/{p['handle']}",
         "price": p["variants"][0]["price"],
         "about": clean(p["body_html"]).split("Marketed in India by")[0][:1200],
-    } for p in products}
+    } for p in products if "regrow" not in p["title"].lower()}
