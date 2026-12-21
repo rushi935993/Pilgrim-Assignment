@@ -29,12 +29,12 @@ Without `DATABASE_URL` it uses a local SQLite file, `geo.db`.
 
 ## API
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/questions` | Ranked question groups with source links |
-| GET | `/api/visibility` | Share of voice for every run, plus cited sites |
-| GET | `/api/answers?run_id&engine&question_id` | Raw AI answers behind a number |
-| GET | `/api/drafts` | Content drafts |
-| POST | `/api/drafts/{id}/review` | Approve or reject (header `X-Admin-Token`) |
-| GET, POST | `/api/runs` | Run history; start a run (header `X-Admin-Token`) |
-| GET | `/api/export/questions.csv`, `/api/export/share_of_voice.csv` | Downloads |
+| Method    | Path                                                              | Purpose                                             |
+| --------- | ----------------------------------------------------------------- | --------------------------------------------------- |
+| GET       | `/api/questions`                                                | Ranked question groups with source links            |
+| GET       | `/api/visibility`                                               | Share of voice for every run, plus cited sites      |
+| GET       | `/api/answers?run_id&engine&question_id`                        | Raw AI answers behind a number                      |
+| GET       | `/api/drafts`                                                   | Content drafts                                      |
+| POST      | `/api/drafts/{id}/review`                                       | Approve or reject (header `X-Admin-Token`)        |
+| GET, POST | `/api/runs`                                                     | Run history; start a run (header `X-Admin-Token`) |
+| GET       | `/api/export/questions.csv`, `/api/export/share_of_voice.csv` | Downloads                                           |

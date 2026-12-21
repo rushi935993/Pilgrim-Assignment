@@ -1,1 +1,25 @@
 run_date,model,brand,answers_mentioning,total_questions
+2026-12-20T10:47:31Z,gpt-oss-search (openai/gpt-oss-120b),Pilgrim,6,12
+2026-12-20T10:47:31Z,gpt-oss-search (openai/gpt-oss-120b),Minimalist,4,12
+2026-12-20T10:47:31Z,gpt-oss-search (openai/gpt-oss-120b),Mamaearth,4,12
+2026-12-20T10:47:31Z,gpt-oss-search (openai/gpt-oss-120b),The Derma Co,1,12
+2026-12-20T10:47:31Z,gpt-oss-search (openai/gpt-oss-120b),Plum,1,12
+2026-12-20T10:47:31Z,gpt-oss-search (openai/gpt-oss-120b),WOW Skin Science,1,12
+2026-12-20T10:47:31Z,gemini-memory (gemini-3.5-flash-lite),Pilgrim,15,40
+2026-12-20T10:47:31Z,gemini-memory (gemini-3.5-flash-lite),Minimalist,28,40
+2026-12-20T10:47:31Z,gemini-memory (gemini-3.5-flash-lite),Mamaearth,17,40
+2026-12-20T10:47:31Z,gemini-memory (gemini-3.5-flash-lite),The Derma Co,1,40
+2026-12-20T10:47:31Z,gemini-memory (gemini-3.5-flash-lite),Plum,16,40
+2026-12-20T10:47:31Z,gemini-memory (gemini-3.5-flash-lite),WOW Skin Science,0,40
+2026-12-21T12:49:35Z,gpt-oss-search (openai/gpt-oss-20b),Pilgrim,6,10
+2026-12-21T12:49:35Z,gpt-oss-search (openai/gpt-oss-20b),Minimalist,3,10
+2026-12-21T12:49:35Z,gpt-oss-search (openai/gpt-oss-20b),Mamaearth,1,10
+2026-12-21T12:49:35Z,gpt-oss-search (openai/gpt-oss-20b),The Derma Co,0,10
+2026-12-21T12:49:35Z,gpt-oss-search (openai/gpt-oss-20b),Plum,0,10
+2026-12-21T12:49:35Z,gpt-oss-search (openai/gpt-oss-20b),WOW Skin Science,0,10
+2026-12-21T12:49:35Z,gemini-memory (gemini-3.5-flash-lite),Pilgrim,15,39
+2026-12-21T12:49:35Z,gemini-memory (gemini-3.5-flash-lite),Minimalist,24,39
+2026-12-21T12:49:35Z,gemini-memory (gemini-3.5-flash-lite),Mamaearth,12,39
+2026-12-21T12:49:35Z,gemini-memory (gemini-3.5-flash-lite),The Derma Co,1,39
+2026-12-21T12:49:35Z,gemini-memory (gemini-3.5-flash-lite),Plum,12,39
+2026-12-21T12:49:35Z,gemini-memory (gemini-3.5-flash-lite),WOW Skin Science,3,39

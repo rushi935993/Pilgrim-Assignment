@@ -1,7 +1,5 @@
 # Build log
 
-> Sections marked **TO FILL** need a real run with API keys. Nothing in this file is an invented result.
-
 ## The problem, and who this is for
 
 Shoppers now ask AI assistants what to buy. Pilgrim's brand team cannot see what is being asked, what to publish in response, or whether publishing changes anything.
@@ -84,7 +82,8 @@ One run: collect posts, sort them into question groups, merge duplicate groups, 
 - The first real run missed "The Derma Co" because the AI wrote it with narrow non-breaking spaces. Brand matching now normalises spaces, and since mentions are worked out from stored answers, the fix corrected past runs too.
 - Web-search answers used far more tokens than my small tests: Groq's 200,000-token daily limit ran out after 12 answers. The search assistant now asks each question once, on the smaller GPT-OSS model.
 - The first version counted new posts with `rowcount`, which worked on SQLite but returned negative numbers on Postgres. Running the tests against Neon caught it.
-- **TO FILL:** what the first real run got wrong (groups, drafts, brand matching) and what changed.
+- The first real grouping was too literal. One group was named after "The Ordinary peptide serum" because of the video title, although its posts asked whether hair falls again after stopping minoxidil. Grey hair and growing rosemary plants got in. The top question, "How can I stop severe hair fall?", was marked skip. I changed the prompts to file posts by what they say, not the video title, to keep to hair fall and growth, and to treat broad hair-fall questions as core content. The planning step now renames each group from its posts, followed by a second merge.
+- The first drafts pasted raw comments as headings ("Nuforce sahi hai kya?"), quoted prices that would go stale, and said oil massage "improves circulation", which the word list missed. Drafts now use a stronger model and a second AI pass as editor, the check also catches claims about circulation and hormones, and prices are left out.
 
 ## Missing or fragile
 
@@ -95,13 +94,28 @@ One run: collect posts, sort them into question groups, merge duplicate groups, 
 - A mention counts even if it is negative. Next step: label each mention as recommended, neutral or warned against.
 - The claims check is a word list. It is a safety net, not legal review.
 - The comment filter covers English, Hinglish and a little Hindi, not other Indian languages.
+- Next: pay for Groq's developer tier or add Perplexity, so every web-search run is complete.
 - Next: link each draft to the buyer questions it targets, to see whether publishing moved them.
 
 ## Running cost
 
 Designed for Rs 0 a month on free tiers: GitHub Actions, Render, Neon, YouTube (about 900 of 10,000 daily units per run), Gemini and Groq. Perplexity, if added, is paid.
 
-**TO FILL:** actual API usage of one full run.
+Actual usage of one weekly run (21 December): about 1,600 YouTube comments from about 1,000 of the 10,000 free daily units; about 80 Gemini calls for sorting, planning and drafting; 40 Gemini answers; and Groq's whole free allowance of 200,000 tokens a day, which covered only 10 of the 20 web-search answers.
+
+## Results so far
+
+| Run | Assistant | Answers | Pilgrim | Minimalist | Mamaearth | Plum | The Derma Co | WOW |
+|---|---|---|---|---|---|---|---|---|
+| 20 Dec | Gemini, no search | 40 | 15 | 28 | 17 | 16 | 1 | 0 |
+| 21 Dec | Gemini, no search | 39 | 15 | 24 | 12 | 12 | 1 | 3 |
+| 21 Dec | GPT-OSS with search | 10 of 20 | 6 | 3 | 1 | 0 | 0 | 0 |
+
+- From memory, Gemini names Minimalist far more than Pilgrim. With web search, Pilgrim shows up in 6 of 10 answers.
+- Between the two Gemini runs the tool reports "no clear change" for every brand. That is correct: two runs a day apart should not differ.
+- For about 78% of brand and question pairs, both repeats agreed on whether the brand was named.
+- The search answers mostly used review and shopping sites (dermatocare.com, esquireindia.co.in, flipkart.com, amazon.in), not brand sites. Getting Pilgrim onto such pages is the most direct lever.
+- The web-search measurement is incomplete: Groq's free daily limit covers about 10 to 12 answers. This is the main thing a paid key would fix (about $0.01 to $0.02 per answer).
 
 ## Assumptions
 
