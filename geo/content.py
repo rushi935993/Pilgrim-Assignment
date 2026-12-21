@@ -19,6 +19,7 @@ BANNED = {
     "reverses hair loss": r"\brevers(?:e|es|ed|ing)\b",
     "grows hair": r"\b(?:boost|promot|stimulat|trigger|accelerat|activat|increas)\w*\b[^.\n]{0,30}\b(?:growth|follicles?|density|new hair)",
     "reduces hair fall": r"\b(?:reduc|decreas|control|minimi[sz])\w*\b[^.\n]{0,20}\bhair ?(?:fall|loss)\b(?![^.\n]{0,40}\bbreakage\b)",
+    "acts on the body": r"\b(?:circulation|blood flow|hormon\w+ balance|dht.block\w*|block\w* dht)\b",
     "clinical proof": r"\bclinical(?:ly)?\b|\bscientifically proven\b",
     "guarantee": r"\bguarante\w+|\bmiracle\b|\bpermanent(?:ly)? (?:fix|solution|result)\w*",
     "number promise": r"\b\d+ ?%[^.\n]{0,25}\b(?:less|reduc\w+|more hair|thicker|fuller|improve\w*)"
@@ -42,7 +43,11 @@ Structure:
   "it depends" or "the evidence is limited".
 - {structure}
 - Address the specific worries in the posts above, in plain Indian English. 350 to 600 words.
-- Mention the Pilgrim product at most twice, where it fits, with its link. Do not run down other brands.
+- Write headings as clean, correct English questions or statements. Never paste a comment as a heading.
+- Every paragraph must give the reader something to do, check or decide. Cut filler and sales talk.
+- Mention the Pilgrim product once or twice, where it truly fits, with its link. No price. Say what it is and
+  what is in it, not what it will achieve. Do not mention or run down other brands.
+- Do not call anything safe for everyone; suggest a patch test for oils and serums.
 - Say when to see a dermatologist.
 - Do not invent studies, numbers, reviews or expert quotes. No links except the product link.
 
@@ -53,6 +58,19 @@ and ends with a question mark. You may talk about cleansing, conditioning, nouri
 looking fuller, scalp comfort, and less breakage.
 {feedback}
 Reply with JSON only: {{"title": "...", "body": "markdown without the title"}}"""
+
+REVIEW_PROMPT = """You are a strict editor at an Indian beauty brand. Check this draft before publication.
+
+Shopper question: {question}
+Product facts: {product}
+
+Draft:
+{draft}
+
+List only real problems that must be fixed: a claim that a product or habit changes hair fall, hair growth or
+how the body works; a factual statement that is wrong or that a reader could be harmed by; a product fact not in
+the product facts; the question not being answered directly at the start; filler that says nothing.
+Quote the words at fault. Reply with JSON only: {{"problems": ["...", ...]}} (empty list if it is ready)"""
 
 STRUCTURE = {
     "faq": "After the direct answer, add 4 to 6 follow-up questions as ## headings, each answered in 2 to 4 sentences.",
@@ -78,21 +96,32 @@ def check(title, body, product_url):
 
 
 def write(group, product):
-    """Draft, check, and send problems back for a rewrite. Up to 4 tries."""
+    """Draft, check, and send problems back for a rewrite. Up to 4 tries.
+
+    The word-list check decides: a draft that still fails it is blocked. The AI editor only
+    improves early versions, because it never runs out of opinions.
+    """
     posts = "\n".join(f"- {e['text']}" for e in group["examples"] if e["text"])
-    facts = f"{product['title']}\nLink: {product['url']}\nPrice: Rs {product['price']}\n{product['about']}" \
+    facts = f"{product['title']}\nLink: {product['url']}\n{product['about']}" \
         if product else "(no matching product: do not mention one)"
     feedback, kind = "", group["format"] or "faq"
-    for _ in range(4):
+    for attempt in range(4):
         reply = ask_json(DRAFT_PROMPT.format(question=group["question"], format=kind, posts=posts,
-                                             product=facts, structure=STRUCTURE[kind], feedback=feedback))
+                                             product=facts, structure=STRUCTURE[kind], feedback=feedback),
+                         config.DRAFT_MODELS)
         title, body = str(reply.get("title") or group["question"]), str(reply.get("body") or "")
         issues = check(title, body, product and product["url"])
-        if not issues:
+        notes = list(issues)
+        if attempt < 2:
+            review = ask_json(REVIEW_PROMPT.format(question=group["question"], product=facts,
+                                                   draft=f"# {title}\n{body}"), config.DRAFT_MODELS)
+            notes += [str(p) for p in review.get("problems") or []][:8]
+        if not notes:
             break
-        feedback = "\nYour last draft was rejected. Fix these and rewrite:\n" + "\n".join(issues)
+        feedback = f"\nYour last draft:\n# {title}\n{body}\n\nFix these problems and rewrite:\n" + "\n".join(notes)
     # Sources are added by code from our own data, so they cannot be made up.
-    links = "\n".join(f"- [{e['source'].title()} discussion, {e['date']}]({e['url']})"
+    names = {"youtube": "YouTube", "reddit": "Reddit", "stackexchange": "Stack Exchange"}
+    links = "\n".join(f"- [{names[e['source']]} discussion, {e['date']}]({e['url']})"
                       for e in group["examples"][:5])
     body += f"\n\n## Where this question comes from\n\nPeople asked about this here:\n\n{links}\n"
     return title, body, issues

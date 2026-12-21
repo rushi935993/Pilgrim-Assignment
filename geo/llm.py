@@ -17,12 +17,12 @@ def _gemini(model, prompt):
     return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
 
 
-def ask_json(prompt):
+def ask_json(prompt, models=config.WORK_MODELS):
     """Return the model's JSON object. Raises QuotaExhausted only if every model is out of quota."""
     if not env("GEMINI_API_KEY"):
         raise ApiError("No AI key set: add GEMINI_API_KEY")
     errors = []
-    for model in config.WORK_MODELS:
+    for model in models:
         for _ in range(2):  # a second go when the reply is not valid JSON
             try:
                 reply = json.loads(re.sub(r"^```(?:json)?|```$", "", _gemini(model, prompt).strip()))

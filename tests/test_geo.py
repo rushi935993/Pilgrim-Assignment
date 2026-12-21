@@ -46,6 +46,7 @@ def count(table):
     ("Plum seed oil in a Minimalist routine", []),
     ("Plum and WOW Skin Science", ["Plum", "WOW Skin Science"]),
     ("See https://discoverpilgrim.com/Pilgrim", []),
+    ("Try The\u202fDerma\u202fCo. serum", ["The Derma Co"]),
 ])
 def test_find_brands(text, expected):
     assert visibility.find_brands(text) == expected

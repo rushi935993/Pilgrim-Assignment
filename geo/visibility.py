@@ -87,8 +87,9 @@ def measure(run_id, engines, samples, beat=lambda: None):
                                             .where(Answer.run_id == run_id))}
     for engine in engines:
         ask, failures = ENGINES[engine][0], 0
+        rounds = samples.get(engine, config.SAMPLES) if isinstance(samples, dict) else samples
         # Whole rounds at a time: if quota runs out, every question has been asked about equally.
-        for sample in range(1, samples + 1):
+        for sample in range(1, rounds + 1):
             for qid, question in BUYER_QUESTIONS.items():
                 if (engine, qid, sample) in done or engine in problems:
                     continue
@@ -120,6 +121,7 @@ PATTERNS = {name: re.compile(b["pattern"]) for name, b in BRANDS.items()}
 def find_brands(text):
     """Brands named in an answer, in order of first appearance."""
     text = re.sub(r"https?://\S+", " ", text)  # a link is a citation, not a mention
+    text = re.sub(r"\s+", " ", text)  # AI text uses narrow and non-breaking spaces: "The\u202fDerma Co"
     hits = {name: m.start() for name, p in PATTERNS.items() if (m := p.search(text))}
     return sorted(hits, key=hits.get)
 
@@ -188,7 +190,8 @@ def history(s):
             if not got:
                 continue
             row = summarise(got)
-            planned = len(BUYER_QUESTIONS) * run.stats.get("samples", config.SAMPLES)
+            samples = run.stats.get("samples", config.SAMPLES)
+            planned = len(BUYER_QUESTIONS) * (samples.get(engine, config.SAMPLES) if isinstance(samples, dict) else samples)
             row.update(run_id=run.id, date=run.started_at.isoformat() + "Z", engine=engine,
                        label=ENGINES[engine][2], model=got[-1].model, question_set=got[-1].question_set,
                        planned=planned, comparable=row["answers"] >= config.MIN_COVERAGE * planned)

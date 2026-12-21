@@ -41,8 +41,10 @@ def start_run(kind):
                 run = Run(key=key, kind=kind, stats={})
                 s.add(run)
             # Engines and samples are fixed at the start, so a resumed run stays one measurement.
-            if not run.stats.get("engines"):
-                run.stats = {**run.stats, "engines": visibility.active_engines(), "samples": config.SAMPLES}
+            if not run.stats.get("engines") or not isinstance(run.stats.get("samples"), dict):
+                engines = visibility.active_engines()
+                run.stats = {**run.stats, "engines": engines,
+                             "samples": {e: config.SAMPLES_BY_ENGINE.get(e, config.SAMPLES) for e in engines}}
             run.status, run.heartbeat_at, run.finished_at = "running", now(), None
             s.flush()
             return run.id
@@ -107,6 +109,7 @@ def execute(run_id):
         products = step("products", sources.pilgrim_products) or {}
         if products:
             step("plan", lambda: questions.plan_content(products))
+            step("merge again", questions.merge_duplicates)  # better wording can reveal duplicates
             step("drafts", lambda: content.write_drafts(run_id, products, beat))
         with session() as s:
             questions.expire_old_text(s)

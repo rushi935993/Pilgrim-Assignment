@@ -48,8 +48,8 @@ One run: collect posts, sort them into question groups, merge duplicate groups, 
 
 **Share of voice.**
 - 20 fixed buyer questions. None names a brand, so the prompt cannot cause the mention.
-- Each is sent exactly as a shopper would type it, with no system prompt, twice, because answers vary. Two repeats rather than three keeps two full runs a day inside Groq's free limit of about 100 requests, so a reviewer can rerun it.
-- `total_questions` in the CSV counts every time a question was asked, so a full run is 40 per assistant.
+- Each is sent exactly as a shopper would type it, with no system prompt, twice, because answers vary. Gemini answers twice per question; the web-search assistant once, because its answers cost far more tokens and Groq allows 200,000 a day.
+- `total_questions` in the CSV counts every time a question was asked: 40 for Gemini, 20 for the search assistant.
 - The range on the chart treats 20 questions as 20 observations, not 40, because repeats are not independent. The range is wide, and that is accurate.
 - "Up" or "down" appears only if a question-by-question comparison holds in 95% of resamples.
 - Changing the model or the question set starts a new trend instead of faking a jump.
@@ -81,6 +81,8 @@ One run: collect posts, sort them into question groups, merge duplicate groups, 
 - The first plan considered Groq's search models. They were shut down in September 2026.
 - The first claims check also flagged shopper questions such as "Can rosemary oil regrow hair?". It now checks statements only.
 - I first chose Gemini with Google Search for measurement. Google closed that model to new accounts and refuses search on free keys. GPT-OSS with browser search replaced it, and it shows which pages it opened.
+- The first real run missed "The Derma Co" because the AI wrote it with narrow non-breaking spaces. Brand matching now normalises spaces, and since mentions are worked out from stored answers, the fix corrected past runs too.
+- Web-search answers used far more tokens than my small tests: Groq's 200,000-token daily limit ran out after 12 answers. The search assistant now asks each question once, on the smaller GPT-OSS model.
 - The first version counted new posts with `rowcount`, which worked on SQLite but returned negative numbers on Postgres. Running the tests against Neon caught it.
 - **TO FILL:** what the first real run got wrong (groups, drafts, brand matching) and what changed.
 
